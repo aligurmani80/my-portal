@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card">
+        <h2>Get In Touch</h2>
+        <form id="contactForm">
+            <input type="text" id="username" placeholder="Your Name" required>
+            <input type="email" id="useremail" placeholder="Your Email" required>
+            <textarea id="usermessage" placeholder="Your Message" rows="4" required></textarea>
+            <button type="submit" id="submitBtn">Send Message</button>
+        </form>
+        <div id="responseStatus" class="status-box"></div>
+    </main>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const statusBox = document.getElementById('responseStatus');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            statusBox.textContent = "Sending...";
+            statusBox.className = "status-box active";
+
+            const payload = {
+                name: document.getElementById('username').value,
+                email: document.getElementById('useremail').value,
+                message: document.getElementById('usermessage').value
+            };
+
+            try {
+                const res = await fetch('process.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                if (data.status === 'success') {
+                    statusBox.textContent = data.message;
+                    statusBox.style.color = '#15803d';
+                    form.reset();
+                } else {
+                    statusBox.textContent = data.message || "Failed to process";
+                    statusBox.style.color = '#b91c1c';
+                }
+            } catch (err) {
+                statusBox.textContent = "Network or server error!";
+                statusBox.style.color = '#b91c1c';
+            }
+        });
+    </script>
+</body>
+</html>
